@@ -1,4 +1,4 @@
-package com.stitch.mynovel.manage.redis;
+package com.stitch.mynovel.manager.redis;
 
 import com.stitch.mynovel.core.common.util.ImgVerifyCodeUtils;
 import com.stitch.mynovel.core.constant.CacheConsts;
@@ -13,7 +13,7 @@ import java.time.Duration;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class VerifyCodeManage {
+public class VerifyCodeManager {
 
     private final StringRedisTemplate redisTemplate;
 
