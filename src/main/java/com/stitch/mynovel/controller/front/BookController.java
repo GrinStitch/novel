@@ -1,0 +1,61 @@
+package com.stitch.mynovel.controller.front;
+
+
+import com.stitch.mynovel.core.common.resp.RestResp;
+import com.stitch.mynovel.domain.vo.BookCategoryVO;
+import com.stitch.mynovel.domain.vo.BookChapterVO;
+import com.stitch.mynovel.domain.vo.BookContentAboutVO;
+import com.stitch.mynovel.service.IBookService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * <p>
+ * 小说信息 前端控制器
+ * </p>
+ *
+ * @author Stitch
+ * @since 2026-11-24
+ */
+@RestController
+@RequestMapping("/api/front/book")
+@RequiredArgsConstructor
+@Tag(name = "小说相关接口")
+public class BookController {
+
+    private final IBookService bookService;
+
+    @GetMapping("/category/list")
+    @Operation(summary = "获取小说分类列表")
+    public RestResp<List<BookCategoryVO>> getCategoryList(@RequestParam Integer workDirection) {
+        return bookService.getCategoryList(workDirection);
+    }
+
+    @GetMapping("/chapter/list")
+    @Operation(summary = "获取小说章节列表")
+    public RestResp<List<BookChapterVO>> getChapterList(@RequestParam Long bookId) {
+        return bookService.getChapterList(bookId);
+    }
+
+    @GetMapping("/content/{chapterId}")
+    @Operation(summary = "获取小说章节内容")
+    public RestResp<BookContentAboutVO> getChapterContent(@PathVariable("chapterId") Long chapterId) {
+        return bookService.getChapterContent(chapterId);
+    }
+
+    @GetMapping("/pre_chapter_id/{chapterId}")
+    @Operation(summary = "获取上一章的章节ID")
+    public RestResp<Long> getPreChapterId(@PathVariable("chapterId") Long chapterId) {
+        return bookService.getPreChapterId(chapterId);
+    }
+
+    @GetMapping("/next_chapter_id/{chapterId}")
+    @Operation(summary = "获取下一章的章节ID")
+    public RestResp<Long> getNextChapterId(@PathVariable("chapterId") Long chapterId) {
+        return bookService.getNextChapterId(chapterId);
+    }
+}

@@ -16,9 +16,10 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addInterceptor(loginInterceptor)
                 .addPathPatterns("/api/front/user/**", "/api/author/**", "/api/admin/**")
                 .excludePathPatterns(
-                        //"/api/front/user/login",
-                        //"/api/front/user/register",
+                        "/api/front/user/login",
+                        "/api/front/user/register",
                         "/api/admin/login",
+                        "/api/book/category/list",
                         "/api/front/resource/img_verify_code")
                 .order(2);
     }

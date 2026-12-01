@@ -1,6 +1,6 @@
 package com.stitch.mynovel.core.common.exception;
 
-import com.stitch.mynovel.core.common.constant.ErrorCodeEnum;
+import com.stitch.mynovel.core.common.enums.ErrorCodeEnum;
 import com.stitch.mynovel.core.common.resp.RestResp;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;

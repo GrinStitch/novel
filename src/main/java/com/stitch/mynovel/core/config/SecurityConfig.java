@@ -1,3 +1,4 @@
+/*
 package com.stitch.mynovel.core.config;
 
 import org.springframework.context.annotation.Bean;
@@ -46,3 +47,4 @@ public class SecurityConfig {
     }
 
 }
+*/

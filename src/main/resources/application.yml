@@ -5,13 +5,17 @@ spring:
     active: dev
   jackson:
     generator:
-      write-bigdecimal-as-plain: true
+      write-numbers-as-strings: true
   servlet:
     multipart:
       max-file-size: 5MB
 
 server:
   port: 8888
+logging:
+    level:
+      com.stitch.mynovel.mapper: debug
+
 
 
 --- #------------------------数据库相关配置-----------------------
@@ -32,14 +36,16 @@ spring:
 
 mybatis-plus:
   mapper-locations: classpath*:mapper/*.xml
-  type-aliases-package: com.stitch.mynovel.core.common.entity
+  type-aliases-package: com.stitch.mynovel.domain.po
   configuration:
     map-underscore-to-camel-case: true
     cache-enabled: true
+
   global-config:
     db-config:
       id-type: assign_id
       update-strategy: not_null
+
 
 --- #------------------------其他相关配置-----------------------
 novel:

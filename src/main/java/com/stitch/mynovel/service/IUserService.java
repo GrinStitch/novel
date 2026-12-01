@@ -5,7 +5,6 @@ import com.stitch.mynovel.domain.dto.require.UserLoginReqDTO;
 import com.stitch.mynovel.domain.dto.require.UserRegisterReqDTO;
 import com.stitch.mynovel.domain.po.UserInfo;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.stitch.mynovel.domain.vo.UserInfoVO;
 import com.stitch.mynovel.domain.vo.UserRegisterVO;
 import jakarta.validation.Valid;
 
@@ -17,7 +16,7 @@ import jakarta.validation.Valid;
  * @author Stitch
  * @since 2026-11-19
  */
-public interface IUserInfoService extends IService<UserInfo> {
+public interface IUserService extends IService<UserInfo> {
 
     RestResp<UserRegisterVO> register(@Valid UserRegisterReqDTO dto);
 

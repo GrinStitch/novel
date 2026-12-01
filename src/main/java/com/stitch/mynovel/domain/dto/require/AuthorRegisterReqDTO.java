@@ -12,7 +12,7 @@ import lombok.Data;
  */
 @Data
 @Schema(description = "作家注册 请求DTO")
-public class AuthorRegisterReqDto {
+public class AuthorRegisterReqDTO {
 
     @Schema(hidden = true)
     private Long userId;

@@ -1,3 +1,4 @@
+/*
 package com.stitch.mynovel.domain.vo;
 
 import com.stitch.mynovel.domain.po.UserInfo;
@@ -52,3 +53,4 @@ public class LoginUser implements UserDetails {
         return true;
     }
 }
+*/

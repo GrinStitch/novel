@@ -1,6 +1,6 @@
 package com.stitch.mynovel.core.common.resp;
 
-import com.stitch.mynovel.core.common.constant.ErrorCodeEnum;
+import com.stitch.mynovel.core.common.enums.ErrorCodeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 

@@ -1,4 +1,4 @@
-package com.stitch.mynovel.core.common.constant;
+package com.stitch.mynovel.core.common.enums;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

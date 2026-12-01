@@ -1,6 +1,6 @@
 package com.stitch.mynovel.core.common.exception;
 
-import com.stitch.mynovel.core.common.constant.ErrorCodeEnum;
+import com.stitch.mynovel.core.common.enums.ErrorCodeEnum;
 import lombok.Data;
 
 /**

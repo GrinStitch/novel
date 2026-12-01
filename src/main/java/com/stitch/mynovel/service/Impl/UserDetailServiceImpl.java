@@ -1,3 +1,4 @@
+/*
 package com.stitch.mynovel.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -36,3 +37,4 @@ public class UserDetailServiceImpl implements UserDetailsService {
         return new LoginUser(user);
     }
 }
+*/

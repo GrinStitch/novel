@@ -4,10 +4,8 @@ package com.stitch.mynovel.controller.front;
 import com.stitch.mynovel.core.common.resp.RestResp;
 import com.stitch.mynovel.domain.dto.require.UserLoginReqDTO;
 import com.stitch.mynovel.domain.dto.require.UserRegisterReqDTO;
-import com.stitch.mynovel.domain.po.UserInfo;
-import com.stitch.mynovel.domain.vo.UserInfoVO;
 import com.stitch.mynovel.domain.vo.UserRegisterVO;
-import com.stitch.mynovel.service.IUserInfoService;
+import com.stitch.mynovel.service.IUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -31,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "用户相关接口")
 public class UserController {
 
-    private final IUserInfoService userInfoService;
+    private final IUserService userInfoService;
 
     @PostMapping("/register")
     @Operation(summary = "用户注册")

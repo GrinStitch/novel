@@ -2,7 +2,7 @@ package com.stitch.mynovel.service.Impl;
 
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 
-import com.stitch.mynovel.core.common.constant.ErrorCodeEnum;
+import com.stitch.mynovel.core.common.enums.ErrorCodeEnum;
 import com.stitch.mynovel.core.common.exception.BusinessException;
 import com.stitch.mynovel.core.common.resp.RestResp;
 import com.stitch.mynovel.core.constant.SystemConfigConsts;

@@ -1,21 +1,17 @@
 package com.stitch.mynovel.service.Impl;
 
-import cn.hutool.core.util.StrUtil;
-import com.stitch.mynovel.core.common.constant.ErrorCodeEnum;
+import com.stitch.mynovel.core.common.enums.ErrorCodeEnum;
 import com.stitch.mynovel.core.common.exception.BusinessException;
 import com.stitch.mynovel.core.common.resp.RestResp;
 import com.stitch.mynovel.domain.dto.require.UserLoginReqDTO;
 import com.stitch.mynovel.domain.dto.require.UserRegisterReqDTO;
 import com.stitch.mynovel.domain.po.UserInfo;
-import com.stitch.mynovel.domain.vo.UserInfoVO;
 import com.stitch.mynovel.domain.vo.UserRegisterVO;
 import com.stitch.mynovel.manager.redis.VerifyCodeManager;
 import com.stitch.mynovel.mapper.UserInfoMapper;
-import com.stitch.mynovel.service.IUserInfoService;
+import com.stitch.mynovel.service.IUserService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.stitch.mynovel.core.util.JwtUtils;
 
@@ -33,7 +29,7 @@ import java.util.Objects;
  */
 @Service
 @RequiredArgsConstructor
-public class UserInfoServiceImpl extends ServiceImpl<UserInfoMapper, UserInfo> implements IUserInfoService {
+public class UserServiceImpl extends ServiceImpl<UserInfoMapper, UserInfo> implements IUserService {
 
     private final VerifyCodeManager verifyCodeManager;
     //private final PasswordEncoder passwordEncoder;
