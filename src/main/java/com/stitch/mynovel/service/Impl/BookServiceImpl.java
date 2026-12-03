@@ -2,16 +2,16 @@ package com.stitch.mynovel.service.Impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.http.HtmlUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.stitch.mynovel.core.common.enums.ErrorCodeEnum;
+import com.stitch.mynovel.core.common.exception.BusinessException;
 import com.stitch.mynovel.core.common.resp.RestResp;
 import com.stitch.mynovel.domain.po.BookCategory;
 import com.stitch.mynovel.domain.po.BookChapter;
 import com.stitch.mynovel.domain.po.BookContent;
 import com.stitch.mynovel.domain.po.BookInfo;
-import com.stitch.mynovel.domain.vo.BookCategoryVO;
-import com.stitch.mynovel.domain.vo.BookChapterVO;
-import com.stitch.mynovel.domain.vo.BookContentAboutVO;
-import com.stitch.mynovel.domain.vo.BookInfoVO;
+import com.stitch.mynovel.domain.vo.*;
 import com.stitch.mynovel.mapper.BookCategoryMapper;
 import com.stitch.mynovel.mapper.BookChapterMapper;
 import com.stitch.mynovel.mapper.BookContentMapper;
@@ -42,6 +42,69 @@ public class BookServiceImpl extends ServiceImpl<BookInfoMapper, BookInfo> imple
     private final BookChapterMapper bookChapterMapper;
     private final BookContentMapper bookContentMapper;
 
+    @Override
+    public RestResp<LastChapterAboutVO> getLastChapterAbout(Long bookId) {
+        // 1.查询最新章节信息
+        LambdaQueryWrapper<BookChapter> wrapper = new LambdaQueryWrapper<BookChapter>()
+                .eq(BookChapter::getBookId, bookId)
+                .orderByDesc(BookChapter::getChapterNum)
+                .last("limit 1");
+        BookChapter chapter = bookChapterMapper.selectOne(wrapper);
+        if(Objects.isNull(chapter)) {
+            return RestResp.ok(LastChapterAboutVO.builder().chapterTotal(0).contentSummary("").build());
+        }
+        // 2.查询章节内容
+        BookContent content = bookContentMapper.selectOne(new LambdaQueryWrapper<BookContent>()
+                .eq(BookContent::getChapterId, chapter.getId()));
+        // 3.查询章节总数
+        Long chapterTotal = bookChapterMapper.selectCount(new LambdaQueryWrapper<BookChapter>()
+                .eq(BookChapter::getBookId, bookId));
+        BookChapterVO chapterVO = BeanUtil.copyProperties(chapter, BookChapterVO.class);
+        chapterVO.setChapterWordCount(chapter.getWordCount());
+        chapterVO.setChapterUpdateTime(chapter.getUpdateTime());
+        // 4.处理章节内容概要 要求：不超过30个字符, 并且洗去HTML标签
+        String text = HtmlUtil.cleanHtmlTag(content.getContent())
+                .replaceAll("\\s+", " ").trim();// cn.hutool.http.HtmlUtil
+        String summary = text.length() > 30 ? text.substring(0, 30) : text;
+        return RestResp.ok(
+                LastChapterAboutVO.builder()
+                        .chapterInfo(chapterVO)
+                        .chapterTotal(chapterTotal.intValue())
+                        .contentSummary(summary)
+                        .build()
+        );
+    }
+
+    @Override
+    public RestResp<Void> addBookVisit(Long bookId) {
+        lambdaUpdate().eq(BookInfo::getId, bookId)
+                .setSql("visit_count = visit_count + 1")
+                .update();
+        return RestResp.ok();
+    }
+
+    @Override
+    public RestResp<BookInfoVO> getBookInfo(Long id) {
+        // 1.查询书本信息
+        BookInfo book = lambdaQuery()
+                .eq(BookInfo::getId, id)
+                .one();
+        if(Objects.isNull(book)) {
+            throw new BusinessException(ErrorCodeEnum.BOOK_NOT_FOUND);
+        }
+        // 2.查询首章信息
+        LambdaQueryWrapper<BookChapter> wrapper = new LambdaQueryWrapper<BookChapter>()
+                .eq(BookChapter::getBookId, id)
+                .orderByAsc(BookChapter::getChapterNum)
+                .last("limit 1");
+        BookChapter chapter = bookChapterMapper.selectOne(wrapper);
+        // 3.数据处理
+        BookInfoVO vo = BeanUtil.copyProperties(book, BookInfoVO.class);
+        if(Objects.nonNull(chapter)) {
+            vo.setFirstChapterId(chapter.getId());
+        }
+        return RestResp.ok(vo);
+    }
 
     @Override
     public RestResp<Long> getPreChapterId(Long chapterId) {
@@ -72,7 +135,8 @@ public class BookServiceImpl extends ServiceImpl<BookInfoMapper, BookInfo> imple
     @Override
     public RestResp<BookContentAboutVO> getChapterContent(Long chapterId) {
         // 1.查询章节信息
-        BookChapter chapter = bookChapterMapper.selectOne(new LambdaQueryWrapper<BookChapter>().eq(BookChapter::getId, chapterId));
+        BookChapter chapter = bookChapterMapper.selectOne(new LambdaQueryWrapper<BookChapter>()
+                .eq(BookChapter::getId, chapterId));
         if(Objects.isNull(chapter)) {
             return RestResp.ok(null);
         }
@@ -85,10 +149,13 @@ public class BookServiceImpl extends ServiceImpl<BookInfoMapper, BookInfo> imple
             return RestResp.ok(null);
         }
         // 4.数据处理
+        BookChapterVO chapterVO = BeanUtil.copyProperties(chapter, BookChapterVO.class);
+        chapterVO.setChapterWordCount(chapter.getWordCount());
+        chapterVO.setChapterUpdateTime(chapter.getUpdateTime());
         return RestResp.ok(
                 BookContentAboutVO.builder()
                         .bookInfo(BeanUtil.copyProperties(bookInfo, BookInfoVO.class))
-                        .chapterInfo(BeanUtil.copyProperties(chapter, BookChapterVO.class))
+                        .chapterInfo(chapterVO)
                         .bookContent(bookContent.getContent())
                         .build()
         );

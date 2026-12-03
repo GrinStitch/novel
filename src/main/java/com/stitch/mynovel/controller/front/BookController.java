@@ -2,9 +2,7 @@ package com.stitch.mynovel.controller.front;
 
 
 import com.stitch.mynovel.core.common.resp.RestResp;
-import com.stitch.mynovel.domain.vo.BookCategoryVO;
-import com.stitch.mynovel.domain.vo.BookChapterVO;
-import com.stitch.mynovel.domain.vo.BookContentAboutVO;
+import com.stitch.mynovel.domain.vo.*;
 import com.stitch.mynovel.service.IBookService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -57,5 +55,23 @@ public class BookController {
     @Operation(summary = "获取下一章的章节ID")
     public RestResp<Long> getNextChapterId(@PathVariable("chapterId") Long chapterId) {
         return bookService.getNextChapterId(chapterId);
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "获取小说详情")
+    public RestResp<BookInfoVO> getBookInfo(@PathVariable("id") Long id) {
+        return bookService.getBookInfo(id);
+    }
+
+    @PostMapping("/visit")
+    @Operation(summary = "增加小说点击量")
+    public RestResp<Void> addBookVisit(@RequestParam Long bookId) {
+        return bookService.addBookVisit(bookId);
+    }
+
+    @GetMapping("/last_chapter/about")
+    @Operation(summary = "获取最新章节摘要")
+    public RestResp<LastChapterAboutVO> getLastChapterAbout(Long bookId) {
+        return bookService.getLastChapterAbout(bookId);
     }
 }

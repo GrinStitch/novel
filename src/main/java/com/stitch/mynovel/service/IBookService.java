@@ -3,9 +3,7 @@ package com.stitch.mynovel.service;
 import com.stitch.mynovel.core.common.resp.RestResp;
 import com.stitch.mynovel.domain.po.BookInfo;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.stitch.mynovel.domain.vo.BookCategoryVO;
-import com.stitch.mynovel.domain.vo.BookChapterVO;
-import com.stitch.mynovel.domain.vo.BookContentAboutVO;
+import com.stitch.mynovel.domain.vo.*;
 
 import java.util.List;
 
@@ -29,5 +27,11 @@ public interface IBookService extends IService<BookInfo> {
 
     RestResp<Long> getNextChapterId(Long chapterId);
 
+
+    RestResp<BookInfoVO> getBookInfo(Long id);
+
+    RestResp<Void> addBookVisit(Long bookId);
+
+    RestResp<LastChapterAboutVO> getLastChapterAbout(Long bookId);
 
 }

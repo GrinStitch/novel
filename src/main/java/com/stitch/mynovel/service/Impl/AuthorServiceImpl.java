@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.stitch.mynovel.core.auth.UserHolder;
@@ -67,6 +68,9 @@ public class AuthorServiceImpl extends ServiceImpl<AuthorInfoMapper, AuthorInfo>
         }
         // 3.判断章节信息中的作者id是否与当前作家的id一致
         BookInfo bookInfo = bookInfoMapper.selectById(chapter.getBookId());
+        if (Objects.isNull(bookInfo)) {
+            throw new BusinessException(ErrorCodeEnum.BOOK_NOT_FOUND);
+        }
         if (!Objects.equals(bookInfo.getAuthorId(), author.getId())) {
             throw new BusinessException(ErrorCodeEnum.USER_UN_AUTH);
         }
@@ -87,8 +91,13 @@ public class AuthorServiceImpl extends ServiceImpl<AuthorInfoMapper, AuthorInfo>
             bookInfo.setLastChapterUpdateTime(preChapter == null ? null : preChapter.getUpdateTime());
         }
         // 7.修改小说信息
-        bookInfo.setWordCount(bookInfo.getWordCount() - chapter.getWordCount());
-        bookInfoMapper.updateById(bookInfo);
+        bookInfoMapper.update(new LambdaUpdateWrapper<BookInfo>()
+                .eq(BookInfo::getId, bookInfo.getId())
+                .setSql("word_count = GREATEST(CAST(word_count AS SIGNED) - " + chapter.getWordCount() + ", 0)")
+                .set(BookInfo::getLastChapterId, bookInfo.getLastChapterId())
+                .set(BookInfo::getLastChapterName, bookInfo.getLastChapterName())
+                .set(BookInfo::getLastChapterUpdateTime, bookInfo.getLastChapterUpdateTime())
+        );
         return RestResp.ok();
     }
 
@@ -98,17 +107,39 @@ public class AuthorServiceImpl extends ServiceImpl<AuthorInfoMapper, AuthorInfo>
         // 1.根据用户id查询作家信息
         authorAccess();
         // 4.修改章节信息
-        BookChapter chapter = new BookChapter();
-        chapter.setId(chapterId);
-        chapter.setChapterName(dto.getChapterName());
-        chapter.setIsVip(dto.getIsVip());
-        chapter.setUpdateTime(LocalDateTime.now());
-        bookChapterMapper.updateById(chapter);
+        BookChapter chapter = bookChapterMapper.selectById(chapterId);
+        if (Objects.isNull(chapter)) {
+            throw new BusinessException(ErrorCodeEnum.BOOK_NOT_FOUND);
+        }
+        bookChapterMapper.update(new LambdaUpdateWrapper<BookChapter>()
+                .eq(BookChapter::getId, chapterId)
+                .set(BookChapter::getChapterName, dto.getChapterName())
+                .set(BookChapter::getIsVip, dto.getIsVip())
+                .set(BookChapter::getUpdateTime, LocalDateTime.now())
+                .set(BookChapter::getWordCount, dto.getChapterContent().length())
+        );
         // 5.修改章节内容
         BookContent bookContent = new BookContent();
         bookContent.setChapterId(chapterId);
         bookContent.setContent(dto.getChapterContent());
+        bookContent.setUpdateTime(LocalDateTime.now());
         bookContentMapper.update(bookContent, new LambdaQueryWrapper<BookContent>().eq(BookContent::getChapterId, chapterId));
+        // 6.修改书本字数
+        int diff = dto.getChapterContent().length() - chapter.getWordCount();
+        if (diff != 0) {
+            bookInfoMapper.update(new LambdaUpdateWrapper<BookInfo>()
+                    .eq(BookInfo::getId, chapter.getBookId())
+                    .setSql("word_count = GREATEST(CAST(word_count AS SIGNED) + " + diff + ", 0)")
+            );
+        }
+        // 7.修改小说最后更新章节信息，如果修改的章节是最新章节
+        if (Objects.equals(chapterId, bookInfoMapper.selectById(chapter.getBookId()).getLastChapterId())) {
+            bookInfoMapper.update(null, new LambdaUpdateWrapper<BookInfo>()
+                    .eq(BookInfo::getId, chapter.getBookId())
+                    .set(BookInfo::getLastChapterName, dto.getChapterName())
+                    .set(BookInfo::getLastChapterUpdateTime, LocalDateTime.now()));
+        }
+
         return RestResp.ok();
     }
 
@@ -188,17 +219,24 @@ public class AuthorServiceImpl extends ServiceImpl<AuthorInfoMapper, AuthorInfo>
     public RestResp<Void> addChapter(Long bookId, ChapterAddReqDTO dto) {
         // 1.根据用户id查询作家信息
         AuthorInfo author = authorAccess();
+        BookInfo book = bookInfoMapper.selectById(bookId);
+        if (Objects.isNull(book)) {
+            throw new BusinessException(ErrorCodeEnum.BOOK_NOT_FOUND);   // 或 A3001
+        }
+        if (!Objects.equals(book.getAuthorId(), author.getId())) {
+            throw new BusinessException(ErrorCodeEnum.USER_UN_AUTH);     // A0301
+        }
         // 4.查询章节号
         LambdaQueryWrapper<BookChapter> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(BookChapter::getBookId, bookId)
                 .orderByDesc(BookChapter::getChapterNum)
                 .last("LIMIT 1");
         BookChapter po = bookChapterMapper.selectOne(wrapper);
-        Integer chapterNum = po == null ? 0 : po.getChapterNum();
+        Integer chapterNum = po == null ? 1 : po.getChapterNum() + 1;
         // 5.保存章节信息到数据库
         BookChapter chapter = BeanUtil.copyProperties(dto, BookChapter.class);
         chapter.setBookId(bookId);
-        chapter.setChapterNum(chapterNum + 1);
+        chapter.setChapterNum(chapterNum);
         chapter.setWordCount(dto.getChapterContent().length());
         bookChapterMapper.insert(chapter);
         // 6.保存章节内容
@@ -207,20 +245,20 @@ public class AuthorServiceImpl extends ServiceImpl<AuthorInfoMapper, AuthorInfo>
         bookContent.setContent(dto.getChapterContent());
         bookContentMapper.insert(bookContent);
         // 7.修改作品最新章节信息
-        BookInfo book = bookInfoMapper.selectById(bookId);
-        if (Objects.isNull(book)) {
-            throw new BusinessException(ErrorCodeEnum.BOOK_NOT_FOUND);   // 或 A3001
-        }
-        if (!Objects.equals(book.getAuthorId(), author.getId())) {
-            throw new BusinessException(ErrorCodeEnum.USER_UN_AUTH);     // A0301
-        }
-        bookInfoMapper.updateById(BookInfo.builder()
+/*        bookInfoMapper.updateById(BookInfo.builder()
                 .id(bookId)
                 .wordCount(book.getWordCount() + chapter.getWordCount())
                 .lastChapterId(chapter.getId())
                 .lastChapterUpdateTime(LocalDateTime.now())
                 .lastChapterName(chapter.getChapterName())
-                .build());
+                .build());*/
+        bookInfoMapper.update(new LambdaUpdateWrapper<BookInfo>()
+                .eq(BookInfo::getId, bookId)
+                .setSql("word_count = word_count + " + chapter.getWordCount())
+                .set(BookInfo::getLastChapterId, chapter.getId())
+                .set(BookInfo::getLastChapterUpdateTime, LocalDateTime.now())
+                .set(BookInfo::getLastChapterName, chapter.getChapterName())
+        );
         return RestResp.ok();
     }
 

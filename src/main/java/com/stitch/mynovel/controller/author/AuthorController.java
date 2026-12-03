@@ -57,7 +57,7 @@ public class AuthorController {
     }
 
     @GetMapping("/books")
-    @Operation(summary = "获取作品列表")
+    @Operation(summary = "获取作家作品列表")
     public RestResp<PageDTO<BookInfoVO>> pageQueryBooks(@ParameterObject PageQuery query) {
         return authorInfoService.pageQueryBooks(query);
     }

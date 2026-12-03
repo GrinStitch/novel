@@ -29,7 +29,7 @@ public class BookContent implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Schema(description = "主键", accessMode = Schema.AccessMode.READ_ONLY)
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
     @Schema(description = "章节ID，对应 book_chapter.id", example = "1445988184596992000")

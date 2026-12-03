@@ -20,7 +20,10 @@ public class WebConfig implements WebMvcConfigurer {
                         "/api/front/user/register",
                         "/api/admin/login",
                         "/api/book/category/list",
-                        "/api/front/resource/img_verify_code")
+                        "/api/front/resource/img_verify_code",
+                        "/api/front/book/visit",
+                        "/api/front/book/last_chapter/about"
+                        )
                 .order(2);
     }
 }
