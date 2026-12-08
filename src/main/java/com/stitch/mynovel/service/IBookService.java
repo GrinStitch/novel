@@ -34,4 +34,14 @@ public interface IBookService extends IService<BookInfo> {
 
     RestResp<LastChapterAboutVO> getLastChapterAbout(Long bookId);
 
+    RestResp<List<BookRankVO>> getBookVisitRank();
+
+    RestResp<List<BookRankVO>> getBookNewestRank();
+
+
+    RestResp<List<BookRankVO>> getBookUpdateRank();
+
+    RestResp<List<BookInfoVO>> getBookRecList(Long bookId);
+
+    RestResp<BookCommentVO> getNewestCommentList(Long bookId);
 }

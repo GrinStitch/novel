@@ -9,7 +9,7 @@ import lombok.Data;
 @Schema(description = "用户注册信息")
 public class UserRegisterVO {
     @Schema(description = "用户Id")
-    private Long userId;
+    private Long uid;
 
     @Schema(description = "用户token")
     private String token;

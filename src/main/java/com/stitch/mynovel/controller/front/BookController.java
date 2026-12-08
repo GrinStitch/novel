@@ -74,4 +74,34 @@ public class BookController {
     public RestResp<LastChapterAboutVO> getLastChapterAbout(Long bookId) {
         return bookService.getLastChapterAbout(bookId);
     }
+
+    @GetMapping("/visit_rank")
+    @Operation(summary = "获取小说点击量排名")
+    public RestResp<List<BookRankVO>> getBookVisitRank() {
+        return bookService.getBookVisitRank();
+    }
+
+    @GetMapping("/newest_rank")
+    @Operation(summary = "获取新书榜排名")
+    public RestResp<List<BookRankVO>> getBookNewestRank() {
+        return bookService.getBookNewestRank();
+    }
+
+    @GetMapping("/update_rank")
+    @Operation(summary = "获取更新榜排名")
+    public RestResp<List<BookRankVO>> getBookUpdateRank() {
+        return bookService.getBookUpdateRank();
+    }
+
+    @GetMapping("/rec_list")
+    @Operation(summary = "获取同类型推荐小说列表")
+    public RestResp<List<BookInfoVO>> getBookRecList(@RequestParam Long bookId) {
+        return bookService.getBookRecList(bookId);
+    }
+
+    @GetMapping("/comment/newest_list")
+    @Operation(summary = "获取最新评论列表")
+    public RestResp<BookCommentVO> getNewestCommentList(@RequestParam Long bookId) {
+        return bookService.getNewestCommentList(bookId);
+    }
 }

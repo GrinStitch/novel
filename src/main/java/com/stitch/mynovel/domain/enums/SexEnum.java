@@ -1,8 +1,8 @@
-package com.stitch.mynovel.domain;
+package com.stitch.mynovel.domain.enums;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
+import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.Getter;
 
 @Getter
@@ -12,6 +12,7 @@ public enum SexEnum {
     WOMAN(1, "女");
 
     @EnumValue
+    @JsonValue
     private Integer sex;
     private String desc;
 }

@@ -63,7 +63,7 @@ public class UserServiceImpl extends ServiceImpl<UserInfoMapper, UserInfo> imple
         // 4.返回jwt
         return RestResp.ok(
                 UserRegisterVO.builder()
-                        .userId(userInfo.getId())
+                        .uid(userInfo.getId())
                         .token(jwtUtils.generateToken(userInfo.getId()))
                         .build()
         );
@@ -86,7 +86,7 @@ public class UserServiceImpl extends ServiceImpl<UserInfoMapper, UserInfo> imple
         // 4.返回jwt
         return RestResp.ok(
                 UserRegisterVO.builder()
-                        .userId(user.getId())
+                        .uid(user.getId())
                         .token(jwtUtils.generateToken(user.getId()))
                         .build()
         );

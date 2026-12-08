@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### ShardingSphere H2 metadata ###
+.h2/
+

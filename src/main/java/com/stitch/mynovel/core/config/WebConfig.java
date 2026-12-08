@@ -14,16 +14,18 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(loginInterceptor)
-                .addPathPatterns("/api/front/user/**", "/api/author/**", "/api/admin/**")
+                .addPathPatterns(
+                        "/api/front/user/**",
+                        "/api/author/**",
+                        "/api/admin/**",
+                        "/api/front/resource/**"
+                )
                 .excludePathPatterns(
                         "/api/front/user/login",
                         "/api/front/user/register",
                         "/api/admin/login",
-                        "/api/book/category/list",
-                        "/api/front/resource/img_verify_code",
-                        "/api/front/book/visit",
-                        "/api/front/book/last_chapter/about"
-                        )
+                        "/api/front/resource/img_verify_code"
+                )
                 .order(2);
     }
 }
